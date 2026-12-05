@@ -2,6 +2,15 @@
 
 > Generated with [aurora@aurora-smart-home (ha-integration-dev skill)](https://github.com/tonylofgren/aurora-smart-home)
 
+## 2.1.0.2 (fork)
+
+- Add **String Studio**, an admin-only sidebar panel to paint string-light patterns LED by LED: drag painting,
+  saturated-hue/white/off colour picker, fill, repeat selection, mirror, flip, shift, undo/redo, motion,
+  speed, brightness, an animated preview, Send to lights (via `set_string_pattern`) and save/update/load/delete
+  of the named patterns kept in the entry options.
+- New admin websocket commands `hello_fairy_ble/strings/devices`, `.../patterns`, `.../save_pattern` and
+  `.../delete_pattern`. They never contact the lights.
+
 ## 2.1.0
 
 - Bump the integration, Studio header and browser module cache versions to 2.1.0.
