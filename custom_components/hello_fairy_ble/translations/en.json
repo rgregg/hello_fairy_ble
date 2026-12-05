@@ -1,33 +1,93 @@
 {
-    "config": {
-        "step": {
-            "user": {
-                "title": "Hello Fairy BLE setup",
-                "description": "Select one of the Hello Fairy devices found.",
-                "data": {
-                    "address": "Device"
-                }
-            },
-            "bluetooth_confirm": {
-                "title": "Hello Fairy Device Setup",
-                "description": "Set up Hello Fairy light: {name} ({address})"
-            }
-        },
-        "abort": {
-            "already_configured": "Device is already configured",
-            "no_devices_found": "No Hello Fairy devices found"
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hello Fairy BLE setup",
+        "description": "Select one of the Hello Fairy devices found.",
+        "data": {
+          "address": "Device"
         }
+      },
+      "bluetooth_confirm": {
+        "title": "Hello Fairy Device Setup",
+        "description": "Set up Hello Fairy light: {name} ({address})"
+      }
     },
-    "entity": {
-        "button": {
-            "refresh_status": {
-                "name": "Refresh status"
-            }
-        },
-        "number": {
-            "preset": {
-                "name": "Preset"
-            }
-        }
+    "abort": {
+      "already_configured": "Device is already configured",
+      "no_devices_found": "No Hello Fairy devices found"
     }
+  },
+  "entity": {
+    "button": {
+      "refresh_status": {
+        "name": "Refresh status"
+      }
+    },
+    "number": {
+      "preset": {
+        "name": "Preset"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "String patterns",
+        "description": "Named patterns for string lights. Each one appears in the light's effect list.",
+        "menu_options": {
+          "add_pattern": "Add a pattern",
+          "edit_pattern": "Edit a pattern",
+          "delete_pattern": "Delete patterns"
+        }
+      },
+      "edit_pattern": {
+        "title": "Edit a pattern",
+        "data": {
+          "name": "Pattern"
+        }
+      },
+      "delete_pattern": {
+        "title": "Delete patterns",
+        "data": {
+          "name": "Patterns to delete"
+        }
+      },
+      "pattern": {
+        "title": "String pattern",
+        "description": "Colours are separated by commas. Each is a name (red, gold, ...), #RRGGBB, hNNN for a hue in degrees, white or off, optionally followed by *N for N LEDs in a row, e.g. `red*5, white*5`. Each LED shows a fully saturated hue, white or off. Repeat tiles the colours along the string; stretch spreads them over the whole string once. {error}",
+        "data": {
+          "name": "Name",
+          "colors": "Colours",
+          "fill": "Fill",
+          "motion": "Motion",
+          "speed": "Speed",
+          "brightness": "Brightness"
+        }
+      }
+    },
+    "error": {
+      "name_required": "Enter a name.",
+      "name_is_builtin": "That name is a built-in effect.",
+      "name_exists": "A pattern with that name already exists.",
+      "invalid_pattern": "The pattern could not be read."
+    }
+  },
+  "selector": {
+    "fill": {
+      "options": {
+        "repeat": "Repeat",
+        "stretch": "Stretch"
+      }
+    },
+    "motion": {
+      "options": {
+        "still": "Still",
+        "forward": "Scroll forward",
+        "backward": "Scroll backward",
+        "blink": "Blink",
+        "breathe": "Breathe"
+      }
+    }
+  }
 }

@@ -349,3 +349,106 @@ refresh_status:
       example: "AA:BB:CC:DD:EE:FF"
       selector:
         text:
+
+set_string_pattern:
+  name: Set string pattern
+  description: >-
+    Upload and show a complete multi-colour pattern on a single-row string light
+    (device-reported DIY type 1, e.g. model M4). Give colours, or the name of a
+    pattern saved under the integration's Configure button. The whole pattern is
+    sent each time (about 2-3 seconds); a failed upload is not retried.
+  fields:
+    address:
+      name: Bluetooth address
+      required: true
+      example: "AA:BB:CC:DD:EE:FF"
+      selector:
+        text:
+    colors:
+      name: Colours
+      description: >-
+        Comma-separated colours: names, #RRGGBB, hNNN (hue degrees), white or off,
+        each optionally followed by *N for N LEDs. A list of names, hex strings or
+        [r, g, b] also works. Example "red*5, white*5".
+      example: "red*3, white*2, #00ff00*3, off*2"
+      selector:
+        text:
+    pattern:
+      name: Saved pattern
+      description: Name of a saved pattern (instead of colours). Other fields override it.
+      selector:
+        text:
+    fill:
+      name: Fill
+      description: repeat tiles the colours along the string; stretch spreads them over it once.
+      selector:
+        select:
+          options: [repeat, stretch]
+    motion:
+      name: Motion
+      selector:
+        select:
+          options: [still, forward, backward, blink, breathe]
+    speed:
+      name: Speed
+      selector:
+        number:
+          min: 0
+          max: 100
+    brightness:
+      name: Brightness
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    save_as:
+      name: Save as
+      description: Also save these colours and settings as a named pattern (appears as a light effect).
+      selector:
+        text:
+
+recall_stored_picture:
+  name: Recall stored picture (experimental)
+  description: >-
+    Ask the light to show the DIY picture it already holds, without uploading.
+    Unconfirmed on hardware. method "scene" sends the preset command with scene 201
+    (the value the light reports while a DIY picture shows); method "show" sends the
+    DIY show command. The light holds only one picture: the last one uploaded.
+  fields:
+    address:
+      name: Bluetooth address
+      required: true
+      selector:
+        text:
+    experimental:
+      name: I understand this is experimental
+      required: true
+      selector:
+        boolean:
+    method:
+      name: Method
+      default: scene
+      selector:
+        select:
+          options: [scene, show]
+    brightness:
+      name: Brightness
+      default: 100
+      selector:
+        number:
+          min: 0
+          max: 100
+    motion:
+      name: Motion (show method only)
+      default: still
+      selector:
+        select:
+          options: [still, forward, backward, blink, breathe]
+    speed:
+      name: Speed (show method only)
+      default: 50
+      selector:
+        number:
+          min: 0
+          max: 100

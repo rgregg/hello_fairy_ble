@@ -1,4 +1,5 @@
 DOMAIN = "hello_fairy_ble"
+CONF_PATTERNS = "patterns"
 DISCOVERY_NAMES = ("Hello Fairy-",)
 
 # Hello Fairy BLE Service and Characteristic UUIDs from fairy.yaml

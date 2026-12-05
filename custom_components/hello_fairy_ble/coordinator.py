@@ -16,7 +16,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util.hass_dict import HassKey
 
 from .api import HelloFairyAPI, HelloFairyConnectionPool
-from .const import DOMAIN
+from .const import CONF_PATTERNS, DOMAIN
+from .string_protocol import StringPattern
 
 _LOGGER = logging.getLogger(__name__)
 CONNECTION_POOL_KEY: HassKey[HelloFairyConnectionPool] = HassKey(f"{DOMAIN}_connection_pool")
@@ -33,6 +34,7 @@ class HelloFairyApiData:
     current_preset: int | None = None
     mode: int | None = None  # 1=color, 2=preset, 3=music
     available_effects: list[str] | None = None
+    current_pattern: str | None = None  # saved string pattern HA last showed
 
 
 class HelloFairyCoordinator(DataUpdateCoordinator[HelloFairyApiData]):
@@ -111,7 +113,8 @@ class HelloFairyCoordinator(DataUpdateCoordinator[HelloFairyApiData]):
                 hsv=self._api.hsv,
                 current_preset=self._api.current_preset,
                 mode=self._api.mode,
-                available_effects=self._api.available_effects,
+                available_effects=self._effect_names(),
+                current_pattern=self._api.current_pattern,
             )
         )
 
@@ -125,8 +128,48 @@ class HelloFairyCoordinator(DataUpdateCoordinator[HelloFairyApiData]):
             hsv=self._api.hsv,
             current_preset=self._api.current_preset,
             mode=self._api.mode,
-            available_effects=self._api.available_effects,
+            available_effects=self._effect_names(),
+            current_pattern=self._api.current_pattern,
         )
+
+    @property
+    def saved_patterns(self) -> dict[str, dict]:
+        """Named string patterns kept in this entry's options (edited in Configure)."""
+        return dict(self.config_entry.options.get(CONF_PATTERNS, {}))
+
+    def _effect_names(self) -> list[str]:
+        names = list(self._api.available_effects)
+        names += [name for name in self.saved_patterns if name not in names]
+        return names
+
+    async def set_string_pattern(self, pattern: StringPattern, *, name: str | None = None) -> dict:
+        result = await self._api.set_string_pattern(pattern, name=name)
+        self._async_push_data()
+        return result
+
+    async def apply_saved_pattern(self, name: str, *, brightness: int | None = None) -> dict:
+        try:
+            data = self.saved_patterns[name]
+        except KeyError as err:
+            raise ValueError(f"No saved pattern named {name!r}") from err
+        pattern = StringPattern.from_dict(data)
+        if brightness is not None:
+            pattern = StringPattern(
+                colors=pattern.colors,
+                fill=pattern.fill,
+                motion=pattern.motion,
+                speed=pattern.speed,
+                brightness=brightness,
+            )
+        return await self.set_string_pattern(pattern, name=name)
+
+    async def recall_stored_picture(
+        self, *, method: str, brightness: int, motion: int = 0, speed: int = 50
+    ) -> None:
+        await self._api.recall_stored_picture(
+            method=method, brightness=brightness, motion=motion, speed=speed
+        )
+        self._async_push_data()
 
     async def set_power(self, state: bool):
         """Set power state."""
