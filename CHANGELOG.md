@@ -2,12 +2,6 @@
 
 > Generated with [aurora@aurora-smart-home (ha-integration-dev skill)](https://github.com/tonylofgren/aurora-smart-home)
 
-## 2.1.1.1 (fork)
-
-- Fork release: upstream 2.1.1 plus the string-light patterns and String Studio proposed upstream in
-  nzrutman/hello_fairy_ble#18 (listed under Unreleased below). The experimental `recall_stored_picture` action
-  from 2.1.0.1-2.1.0.3 is removed: it was never confirmed on hardware.
-
 ## Unreleased
 
 - Add string-light patterns for single-row DIY type 1 string lights (e.g. model M4, firmware 3.1.2):
@@ -23,12 +17,24 @@
     a pattern shows changes its motion speed on the lights, and a later brightness re-upload keeps that speed.
   - Saving patterns refreshes the effect list without dropping the BLE connection; changing the idle disconnect
     delay still reloads the entry.
-- Add **String Studio**, an admin-only sidebar panel to paint string-light patterns LED by LED: drag painting,
+- One admin sidebar panel, **Hello Fairy Studio** (formerly Curtain Studio, same `/hello-fairy-studio` address),
+  edits every device: the device picker chooses the editor. Picking curtains opens the curtain editor; picking
+  a string light opens the new string-light editor, which paints patterns LED by LED: drag painting,
   saturated-hue/white/off colour picker, fill, repeat selection, mirror, flip, shift, undo/redo, motion,
-  speed, brightness, an animated preview, Send to lights (via `set_string_pattern`) and save/update/load/delete
-  of the named patterns kept in the entry options.
-- New admin websocket commands `hello_fairy_ble/strings/devices`, `.../patterns`, `.../save_pattern` and
-  `.../delete_pattern`. They never contact the lights.
+  speed, brightness, a preview, Send to lights (via `set_string_pattern`) and save/update/load/delete of the
+  named patterns kept in the entry options. Devices whose type isn't known yet offer **Read device type**.
+  `/hello-fairy-strings` is a hidden alias that opens the panel with a string light selected.
+- `hello_fairy_ble/studio/devices` now reports each device's `kind` (`curtain`, `string` or `unknown`),
+  `led_count` and `current_pattern`. New admin websocket commands `hello_fairy_ble/strings/patterns`,
+  `.../save_pattern` and `.../delete_pattern` never contact the lights.
+- The light's effect only names a preset or pattern in preset mode; setting a colour, preset or effect clears
+  the pattern name.
+- Brightness re-uploads a pattern only on string lights, and only one HA uploaded and still owns (a curtain
+  showing a Studio picture keeps the preset path).
+- `save_as` and the Configure pattern editor strip and validate names: at most 64 characters and 100 saved
+  patterns. German and Spanish translations cover the new options.
+- The string preview draws only while it animates, and stops when the motion is still, the tab is hidden or
+  reduced motion is requested.
 
 ## 2.1.1
 
