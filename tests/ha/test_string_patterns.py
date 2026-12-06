@@ -172,7 +172,7 @@ def test_pattern_round_trip_as_text():
 def _make_api(info_packet=M4_INFO_PACKET, capacity=509):
     from custom_components.hello_fairy_ble.api import HelloFairyAPI
 
-    api = HelloFairyAPI(BLEDevice(ADDRESS, "Hello Fairy-2886PPPP", {}), lambda: None)
+    api = HelloFairyAPI(BLEDevice(ADDRESS, "Hello Fairy-EEFF", {}), lambda: None)
     characteristic = SimpleNamespace(
         handle=9,
         properties=["write-without-response", "write"],
@@ -284,6 +284,29 @@ async def test_brightness_on_ha_pattern_reuploads_with_new_brightness(no_sleep):
     await api.set_brightness(40)
     assert written[-1].hex() == build_d0(0, 40, 50, 1).hex()
     assert api.current_pattern == "Deck"
+
+
+async def test_pattern_upload_reports_its_speed(no_sleep):
+    api, _written = _make_api()
+    api.state = True
+    await api.set_string_pattern(StringPattern(colors="red", motion="forward", speed=30))
+    assert api.current_speed == 30
+
+
+async def test_speed_entity_change_is_kept_by_brightness_reupload(no_sleep):
+    # 0x0C changes a showing pattern's motion speed on the lights (M4, fw 3.1.2).
+    api, written = _make_api()
+    api.state = True
+    await api.set_string_pattern(
+        StringPattern(colors="red", motion="forward", speed=30), name="Deck"
+    )
+    await api.set_speed(80)
+    assert written[-1].hex() == "aa0c015007"
+    assert api.current_pattern == "Deck"
+    written.clear()
+    await api.set_brightness(40)
+    assert written[-1].hex() == build_d0(4, 40, 80, 1).hex()
+    assert api.current_speed == 80
 
 
 # ---------------------------------------------------------------------------

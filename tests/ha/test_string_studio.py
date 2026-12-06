@@ -122,15 +122,15 @@ async def _setup(hass, *, info=M4_INFO, options=None):
     await studio.async_setup_studio(hass)
     entry = MockConfigEntry(
         domain=DOMAIN,
-        title="Hello Fairy-2886PPPP",
+        title="Hello Fairy-EEFF",
         unique_id=ADDRESS,
-        data={"address": ADDRESS, "name": "Hello Fairy-2886PPPP"},
+        data={"address": ADDRESS, "name": "Hello Fairy-EEFF"},
         options=options or {},
     )
     entry.add_to_hass(hass)
     coordinator = SimpleNamespace(
         device_address=ADDRESS,
-        device_name="Hello Fairy-2886PPPP",
+        device_name="Hello Fairy-EEFF",
         studio_snapshot={"device_info": info},
         data=SimpleNamespace(current_pattern="Red/Green"),
     )

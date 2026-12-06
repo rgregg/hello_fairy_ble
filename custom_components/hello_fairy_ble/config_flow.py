@@ -22,7 +22,17 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
 )
 
-from .const import CONF_PATTERNS, DISCOVERY_NAMES, DOMAIN, EFFECT_PRESETS
+from .const import (
+    CONF_IDLE_DISCONNECT_SECONDS,
+    CONF_PATTERNS,
+    DEFAULT_IDLE_DISCONNECT_SECONDS,
+    DISCOVERY_NAMES,
+    DISCOVERY_SERVICE_UUID_PREFIX,
+    DISCOVERY_SERVICE_UUID_SUFFIX,
+    DOMAIN,
+    EFFECT_PRESETS,
+    MAX_IDLE_DISCONNECT_SECONDS,
+)
 from .string_protocol import FILL_MODES, MOTIONS, StringPattern
 
 CONF_PATTERN_NAME = "name"
@@ -33,6 +43,29 @@ CONF_SPEED = "speed"
 CONF_BRIGHTNESS = "brightness"
 
 
+def _is_hello_fairy(discovery_info: BluetoothServiceInfoBleak) -> bool:
+    """Return True if the advertisement looks like a Hello Fairy device."""
+    if (discovery_info.name or "").startswith(DISCOVERY_NAMES):
+        return True
+    mac = discovery_info.address.replace(":", "").lower()
+    if len(mac) != 12:
+        return False
+    expected_uuid = (
+        f"{DISCOVERY_SERVICE_UUID_PREFIX}"
+        f"{mac[:4]}-{mac[4:8]}-{mac[8:12]}"
+        f"{DISCOVERY_SERVICE_UUID_SUFFIX}"
+    )
+    return any(uuid.lower() == expected_uuid for uuid in discovery_info.service_uuids)
+
+
+def _device_name(discovery_info: BluetoothServiceInfoBleak) -> str:
+    """Return the advertised name, or a Hello Fairy name for unnamed devices."""
+    name = discovery_info.name or ""
+    if name.startswith(DISCOVERY_NAMES):
+        return name
+    return f"Hello Fairy-{discovery_info.address.replace(':', '')[-4:].upper()}"
+
+
 class HelloFairyConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle Hello Fairy config flow."""
 
@@ -41,7 +74,7 @@ class HelloFairyConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> HelloFairyOptionsFlow:
-        """Saved string patterns are edited from the integration's Configure button."""
+        """Return the options flow for this handler."""
         return HelloFairyOptionsFlow()
 
     def __init__(self) -> None:
@@ -69,7 +102,7 @@ class HelloFairyConfigFlow(ConfigFlow, domain=DOMAIN):
             address = discovery_info.address
             if address in current_addresses or address in self._discovered_devices:
                 continue
-            if not any(discovery_info.name.startswith(name) for name in DISCOVERY_NAMES):
+            if not _is_hello_fairy(discovery_info):
                 continue
             self._discovered_devices[address] = discovery_info
 
@@ -78,7 +111,7 @@ class HelloFairyConfigFlow(ConfigFlow, domain=DOMAIN):
 
         device_list = {}
         for address, discovery_info in self._discovered_devices.items():
-            device_list[address] = discovery_info.name
+            device_list[address] = _device_name(discovery_info)
 
         return self.async_show_form(
             step_id="user",
@@ -94,10 +127,10 @@ class HelloFairyConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             return self.async_create_entry(
-                title=discovery_info.name,
+                title=_device_name(discovery_info),
                 data={
                     CONF_ADDRESS: discovery_info.address.upper(),
-                    CONF_NAME: discovery_info.name,
+                    CONF_NAME: _device_name(discovery_info),
                 },
             )
 
@@ -105,7 +138,7 @@ class HelloFairyConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="bluetooth_confirm",
             description_placeholders={
-                "name": discovery_info.name,
+                "name": _device_name(discovery_info),
                 "address": discovery_info.address,
             },
         )
@@ -147,7 +180,7 @@ def _pattern_schema(defaults: dict[str, Any]) -> vol.Schema:
 
 
 class HelloFairyOptionsFlow(OptionsFlow):
-    """Add, edit and delete named string patterns (shown as light effects)."""
+    """Device options, and named string patterns (shown as light effects)."""
 
     def __init__(self) -> None:
         self._editing: str | None = None
@@ -160,10 +193,38 @@ class HelloFairyOptionsFlow(OptionsFlow):
         return self.async_create_entry(data={**self.config_entry.options, CONF_PATTERNS: patterns})
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
-        options = ["add_pattern"]
+        options = ["connection", "add_pattern"]
         if self._patterns:
             options += ["edit_pattern", "delete_pattern"]
         return self.async_show_menu(step_id="init", menu_options=options)
+
+    async def async_step_connection(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+        """Manage the device's Bluetooth connection options."""
+        if user_input is not None:
+            return self.async_create_entry(
+                title="",
+                data={
+                    **self.config_entry.options,
+                    CONF_IDLE_DISCONNECT_SECONDS: int(user_input[CONF_IDLE_DISCONNECT_SECONDS]),
+                },
+            )
+
+        current_delay = int(
+            self.config_entry.options.get(
+                CONF_IDLE_DISCONNECT_SECONDS, DEFAULT_IDLE_DISCONNECT_SECONDS
+            )
+        )
+        return self.async_show_form(
+            step_id="connection",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_IDLE_DISCONNECT_SECONDS, default=current_delay): vol.All(
+                        vol.Coerce(int),
+                        vol.Range(min=0, max=MAX_IDLE_DISCONNECT_SECONDS),
+                    )
+                }
+            ),
+        )
 
     async def async_step_add_pattern(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         self._editing = None

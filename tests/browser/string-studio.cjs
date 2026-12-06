@@ -11,14 +11,14 @@ const asset = path.resolve(
 );
 const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%}</style><hello-fairy-string-studio-panel></hello-fairy-string-studio-panel><script type="module">
 import * as m from '/string-studio.js';window.m=m;
-const A='BE:29:E8:00:28:86';
+const A='AA:BB:CC:DD:EE:FF';
 const expand=(text,n)=>{const unit=[];for(const part of text.split(',')){const [c,k]=part.trim().split('*');const v=c==='off'?254:c==='white'?255:c==='red'?0:c==='green'?60:Number(c.slice(1))/2;for(let i=0;i<(Number(k)||1);i++)unit.push(v);}return Array.from({length:n},(_,i)=>unit[i%unit.length]);};
 window.store={'Red/Green':{colors:'red*5, green*5',fill:'repeat',motion:'forward',speed:30,brightness:80}};
 window.requests=[];window.current='Red/Green';
 window.confirm=()=>true;
 const panel=document.querySelector('hello-fairy-string-studio-panel');window.panel=panel;
 panel.hass={callWS:async r=>{requests.push(structuredClone(r));
- if(r.type==='hello_fairy_ble/strings/devices')return {lights:[{address:A,name:'Deck string (Hello Fairy-2886PPPP)',profile:'string',led_count:50,patterns:Object.keys(store),current_pattern:current}],max_leds:500,motions:m.MOTIONS};
+ if(r.type==='hello_fairy_ble/strings/devices')return {lights:[{address:A,name:'Deck string (Hello Fairy-EEFF)',profile:'string',led_count:50,patterns:Object.keys(store),current_pattern:current}],max_leds:500,motions:m.MOTIONS};
  if(r.type==='hello_fairy_ble/strings/patterns')return {patterns:Object.keys(store).sort().map(name=>({name,...store[name],pixels:expand(store[name].colors,r.led_count)}))};
  if(r.type==='hello_fairy_ble/strings/save_pattern'){const name=r.name.trim();if(store[name]&&!r.overwrite)throw new Error('exists');store[name]={colors:m.colorsText(r.pixels),fill:'repeat',motion:r.motion,speed:r.speed,brightness:r.brightness};return {name,patterns:Object.keys(store)};}
  if(r.type==='hello_fairy_ble/strings/delete_pattern'){delete store[r.name];return {patterns:Object.keys(store)};}
@@ -186,7 +186,7 @@ async function check(name, fn) {
     );
     assert.equal(call.domain, "hello_fairy_ble");
     assert.equal(call.service, "set_string_pattern");
-    assert.equal(call.service_data.address, "BE:29:E8:00:28:86");
+    assert.equal(call.service_data.address, "AA:BB:CC:DD:EE:FF");
     assert.equal(call.service_data.motion, "breathe");
     assert.equal(call.service_data.fill, "repeat");
     assert.equal(call.service_data.pattern, undefined);
@@ -235,7 +235,7 @@ async function check(name, fn) {
       requests.filter((r) => r.type === "call_service").at(-1),
     );
     assert.deepEqual(call.service_data, {
-      address: "BE:29:E8:00:28:86",
+      address: "AA:BB:CC:DD:EE:FF",
       pattern: "Deck blue",
     });
   });

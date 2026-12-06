@@ -15,8 +15,17 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util.hass_dict import HassKey
 
-from .api import HelloFairyAPI, HelloFairyConnectionPool
-from .const import CONF_PATTERNS, DOMAIN
+from .api import (
+    HelloFairyAPI,
+    HelloFairyConnectionPool,
+    set_two_picture_animations_in_step,
+)
+from .const import (
+    CONF_IDLE_DISCONNECT_SECONDS,
+    CONF_PATTERNS,
+    DEFAULT_IDLE_DISCONNECT_SECONDS,
+    DOMAIN,
+)
 from .string_protocol import StringPattern
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,6 +41,7 @@ class HelloFairyApiData:
     color: tuple[int, int, int] | None = None  # RGB (0-255)
     hsv: tuple[int, int, int] | None = None  # H(0-359), S(0-100), V(0-100)
     current_preset: int | None = None
+    current_speed: int | None = None
     mode: int | None = None  # 1=color, 2=preset, 3=music
     available_effects: list[str] | None = None
     current_pattern: str | None = None  # saved string pattern HA last showed
@@ -60,6 +70,9 @@ class HelloFairyCoordinator(DataUpdateCoordinator[HelloFairyApiData]):
             self._async_push_data,
             connection_pool=pool,
             ble_device_callback=self._get_ble_device,
+            idle_disconnect_seconds=config_entry.options.get(
+                CONF_IDLE_DISCONNECT_SECONDS, DEFAULT_IDLE_DISCONNECT_SECONDS
+            ),
         )
 
         # Initialize DataUpdateCoordinator
@@ -112,6 +125,7 @@ class HelloFairyCoordinator(DataUpdateCoordinator[HelloFairyApiData]):
                 color=self._api.color,
                 hsv=self._api.hsv,
                 current_preset=self._api.current_preset,
+                current_speed=self._api.current_speed,
                 mode=self._api.mode,
                 available_effects=self._effect_names(),
                 current_pattern=self._api.current_pattern,
@@ -127,10 +141,16 @@ class HelloFairyCoordinator(DataUpdateCoordinator[HelloFairyApiData]):
             color=self._api.color,
             hsv=self._api.hsv,
             current_preset=self._api.current_preset,
+            current_speed=self._api.current_speed,
             mode=self._api.mode,
             available_effects=self._effect_names(),
             current_pattern=self._api.current_pattern,
         )
+
+    @property
+    def idle_disconnect_seconds(self) -> float:
+        """Idle disconnect delay the BLE connection was set up with."""
+        return self._api.idle_disconnect_seconds
 
     @property
     def saved_patterns(self) -> dict[str, dict]:
@@ -183,6 +203,10 @@ class HelloFairyCoordinator(DataUpdateCoordinator[HelloFairyApiData]):
         """Set preset effect."""
         await self._api.set_preset(preset, brightness=brightness)
 
+    async def set_speed(self, speed: int) -> None:
+        """Set preset speed (0-100)."""
+        await self._api.set_speed(speed)
+
     async def set_effect(self, effect_name: str, *, brightness: int | None = None):
         """Set effect by name."""
         await self._api.set_effect(effect_name, brightness=brightness)
@@ -217,7 +241,9 @@ class HelloFairyCoordinator(DataUpdateCoordinator[HelloFairyApiData]):
         return await self._api.request_status()
 
     async def inspect_native(self) -> dict:
-        return await self._api.inspect_native()
+        result = await self._api.inspect_native()
+        self._async_push_data()
+        return result
 
     async def set_native(self, action: str, payload: dict) -> dict:
         result = await self._api.set_native(action, payload)
@@ -239,3 +265,14 @@ class HelloFairyCoordinator(DataUpdateCoordinator[HelloFairyApiData]):
         finally:
             if self._api._connection_pool is not None:
                 self._api._connection_pool.unregister(self._api)
+
+
+async def async_set_two_picture_animations_in_step(
+    coordinators: Sequence[HelloFairyCoordinator],
+    frames: Sequence[Sequence[Sequence[int]]],
+    playback: tuple[str, str, int, int],
+) -> None:
+    """Upload one two-picture animation split over several curtains, keeping them in step."""
+    await set_two_picture_animations_in_step(
+        [coordinator._api for coordinator in coordinators], frames, playback
+    )

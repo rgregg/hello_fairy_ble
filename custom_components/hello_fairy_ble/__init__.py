@@ -1,4 +1,4 @@
-"""Hello Fairy BLE integration with built-in Curtain Studio v2.1.0.
+"""Hello Fairy BLE integration with built-in Curtain Studio v2.1.1.
 
 Generated with aurora@aurora-smart-home (ha-integration-dev skill)
 https://github.com/tonylofgren/aurora-smart-home
@@ -20,7 +20,13 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
 
-from .const import CONF_PATTERNS, DOMAIN, EFFECT_PRESETS
+from .const import (
+    CONF_IDLE_DISCONNECT_SECONDS,
+    CONF_PATTERNS,
+    DEFAULT_IDLE_DISCONNECT_SECONDS,
+    DOMAIN,
+    EFFECT_PRESETS,
+)
 from .coordinator import HelloFairyCoordinator
 from .diy_controls import build_playback_commands
 from .pixel_protocol import (
@@ -427,16 +433,19 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
             "Curtain Studio could not register; standard light controls remain available"
         )
     _LOGGER.info(
-        "Hello Fairy integration 2.1.0 loaded; experimental two-picture playback; connection retries and static protocol preserved"
+        "Hello Fairy integration 2.1.1 loaded; experimental two-picture playback; connection retries and static protocol preserved"
     )
     return True
 
 
 async def _async_update_listener(hass: HomeAssistant, config_entry: ConfigEntry):
-    # Options hold only saved string patterns: refresh the effect list without
-    # dropping the BLE connection.
+    # Saved string patterns only change the effect list: refresh it without
+    # dropping the BLE connection. Connection options need a reload.
     runtime = getattr(config_entry, "runtime_data", None)
-    if isinstance(runtime, RuntimeData):
+    if isinstance(runtime, RuntimeData) and (
+        runtime.coordinator.idle_disconnect_seconds
+        == config_entry.options.get(CONF_IDLE_DISCONNECT_SECONDS, DEFAULT_IDLE_DISCONNECT_SECONDS)
+    ):
         runtime.coordinator.async_set_updated_data(await runtime.coordinator._async_update_data())
         return
     await hass.config_entries.async_reload(config_entry.entry_id)
