@@ -25,7 +25,6 @@ from custom_components.hello_fairy_ble.string_protocol import (
     StringPattern,
     build_d0,
     build_pixel_packets,
-    build_scene_packet,
     build_upload_sequence,
     is_string_profile,
     parse_color,
@@ -125,11 +124,6 @@ def test_multi_packet_sequence_waits_between_packets():
 
 def test_string_motion_codes():
     assert MOTIONS == {"still": 0, "forward": 4, "backward": 3, "blink": 5, "breathe": 6}
-
-
-def test_scene_201_packet():
-    assert build_scene_packet(201, 100).hex() == "aa030402c903e867"
-    assert build_scene_packet(1, 100).hex() == "aa0304020103e89f"
 
 
 def test_rgb_approximation_matches_vfxsoup():
@@ -290,14 +284,6 @@ async def test_brightness_on_ha_pattern_reuploads_with_new_brightness(no_sleep):
     await api.set_brightness(40)
     assert written[-1].hex() == build_d0(0, 40, 50, 1).hex()
     assert api.current_pattern == "Deck"
-
-
-async def test_recall_stored_picture_methods(no_sleep):
-    api, written = _make_api()
-    await api.recall_stored_picture(method="scene", brightness=100)
-    assert written[-1].hex() == "aa030402c903e867"
-    await api.recall_stored_picture(method="show", brightness=100, motion=0, speed=100)
-    assert written[-1].hex() == "aad0040064640147"
 
 
 # ---------------------------------------------------------------------------

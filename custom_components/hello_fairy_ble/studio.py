@@ -25,7 +25,7 @@ from .string_studio import (
     async_setup_string_studio,
 )
 
-VERSION = "2.1.0.2"
+VERSION = "2.1.0.3"
 PANEL_PATH = "hello-fairy-studio"
 STATIC_PATH = "/hello_fairy_ble_static"
 

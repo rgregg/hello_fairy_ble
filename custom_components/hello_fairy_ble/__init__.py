@@ -97,7 +97,6 @@ PLAYBACK_SCHEMA = vol.Schema(
 )
 TEST_PATTERN_SCHEMA = vol.Schema({vol.Required(ATTR_ADDRESS): cv.string})
 SERVICE_SET_STRING_PATTERN = "set_string_pattern"
-SERVICE_RECALL_STORED_PICTURE = "recall_stored_picture"
 SET_STRING_PATTERN_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_ADDRESS): cv.string,
@@ -108,18 +107,6 @@ SET_STRING_PATTERN_SCHEMA = vol.Schema(
         vol.Optional("speed"): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
         vol.Optional("brightness"): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
         vol.Optional("save_as"): vol.All(cv.string, vol.Length(min=1, max=64)),
-    }
-)
-RECALL_STORED_PICTURE_SCHEMA = vol.Schema(
-    {
-        vol.Required(ATTR_ADDRESS): cv.string,
-        vol.Required("experimental"): True,
-        vol.Optional("method", default="scene"): vol.In(["scene", "show"]),
-        vol.Optional("brightness", default=100): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=100)
-        ),
-        vol.Optional("motion", default="still"): vol.In(list(MOTIONS)),
-        vol.Optional("speed", default=50): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
     }
 )
 
@@ -367,17 +354,6 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             )
 
     @_service_handler
-    async def handle_recall_stored_picture(call: ServiceCall) -> None:
-        coordinator = _coordinator_for_address(hass, call.data[ATTR_ADDRESS])
-        await _stop_playlist(hass)
-        await coordinator.recall_stored_picture(
-            method=call.data["method"],
-            brightness=call.data["brightness"],
-            motion=MOTIONS[call.data["motion"]],
-            speed=call.data["speed"],
-        )
-
-    @_service_handler
     async def handle_refresh_status(call: ServiceCall) -> None:
         coordinator = _coordinator_for_address(hass, call.data[ATTR_ADDRESS])
         await coordinator.request_status()
@@ -411,12 +387,6 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         SERVICE_SET_STRING_PATTERN,
         handle_set_string_pattern,
         schema=SET_STRING_PATTERN_SCHEMA,
-    )
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_RECALL_STORED_PICTURE,
-        handle_recall_stored_picture,
-        schema=RECALL_STORED_PICTURE_SCHEMA,
     )
 
     hass.services.async_register(

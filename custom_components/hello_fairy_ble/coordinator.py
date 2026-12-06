@@ -163,14 +163,6 @@ class HelloFairyCoordinator(DataUpdateCoordinator[HelloFairyApiData]):
             )
         return await self.set_string_pattern(pattern, name=name)
 
-    async def recall_stored_picture(
-        self, *, method: str, brightness: int, motion: int = 0, speed: int = 50
-    ) -> None:
-        await self._api.recall_stored_picture(
-            method=method, brightness=brightness, motion=motion, speed=speed
-        )
-        self._async_push_data()
-
     async def set_power(self, state: bool):
         """Set power state."""
         await self._api.set_power(state)

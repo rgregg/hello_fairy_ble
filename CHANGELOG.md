@@ -2,6 +2,11 @@
 
 > Generated with [aurora@aurora-smart-home (ha-integration-dev skill)](https://github.com/tonylofgren/aurora-smart-home)
 
+## 2.1.0.3 (fork)
+
+- Remove the experimental `recall_stored_picture` action. It was never confirmed on hardware; saved string
+  patterns are shown with `set_string_pattern` or as light effects, which upload them in full.
+
 ## 2.1.0.2 (fork)
 
 - Add **String Studio**, an admin-only sidebar panel to paint string-light patterns LED by LED: drag painting,

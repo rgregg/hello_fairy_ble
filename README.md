@@ -132,10 +132,6 @@ per packet (ESPHome proxies write 509). A failed upload is not retried.
 Changing brightness while a pattern from HA shows re-uploads it at the new brightness. A pattern made in the
 phone app can't be dimmed from HA (the preset command would replace it).
 
-**`hello_fairy_ble.recall_stored_picture`** (experimental, unconfirmed on hardware) asks the lights to show
-the picture they already hold, either with the preset command for scene 201 (`method: scene`) or the DIY show
-command (`method: show`).
-
 ***
 
 # Technical Implementation

@@ -26,8 +26,6 @@ from dataclasses import dataclass
 
 from .pixel_protocol import PIXEL_OFF, PIXEL_WHITE, build_packet, rgb_to_pixel_byte
 
-CMD_LIGHT = 0x03
-SCENE_SUBMODE = 0x02
 CMD_DIY_MODE = 0xD0
 CMD_DIY_PIXELS = 0xDA
 
@@ -97,14 +95,6 @@ def build_d0(direction: int, brightness: int, speed: int, action: int) -> bytes:
         CMD_DIY_MODE,
         [direction, _percent("brightness", brightness), _percent("speed", speed), action],
     )
-
-
-def build_scene_packet(scene: int, brightness: int) -> bytes:
-    """Light command 03 sub-mode 02: scene number (one byte) and brightness 0-100 (sent x10)."""
-    if type(scene) is not int or not 1 <= scene <= 255:
-        raise ValueError("scene must be 1..255")
-    value = _percent("brightness", brightness) * 10
-    return build_packet(CMD_LIGHT, [SCENE_SUBMODE, scene, value >> 8, value & 0xFF])
 
 
 def pixels_per_packet(max_write: int) -> int:

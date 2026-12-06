@@ -60,8 +60,6 @@ from .string_protocol import (
     MIN_PIXELS_PER_PACKET,
     STORED_PICTURE_SCENE,
     StringPattern,
-    build_d0,
-    build_scene_packet,
     build_upload_sequence,
     is_string_profile,
     pixels_per_packet,
@@ -1301,26 +1299,6 @@ class HelloFairyAPI(NativeControls):
             }
         self._update_callback()
         return {"led_count": led_count, "packets": sum(s[0].startswith("DA") for s in steps)}
-
-    async def recall_stored_picture(
-        self, *, method: str, brightness: int, motion: int = 0, speed: int = 50
-    ) -> None:
-        """EXPERIMENTAL: ask the controller to show its stored DIY picture again.
-
-        method "scene": preset command with scene 201 (the value the light reports
-        while a DIY picture shows). method "show": D0 show action without new pixels.
-        Neither is confirmed on hardware; see projects notes / README.
-        """
-        async with self._command_lock:
-            await self._ensure_connected()
-            if method == "scene":
-                packet = build_scene_packet(STORED_PICTURE_SCENE, brightness)
-                await self._write_packet_locked(packet, expect_ack=True)
-            elif method == "show":
-                await self._write_packet_locked(build_d0(motion, brightness, speed, 0x01))
-            else:
-                raise ValueError("method must be 'scene' or 'show'")
-            self.current_pattern = None
 
     def get_available_effects(self) -> list:
         """Get list of available effects."""
