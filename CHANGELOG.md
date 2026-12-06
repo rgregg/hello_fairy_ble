@@ -2,6 +2,12 @@
 
 > Generated with [aurora@aurora-smart-home (ha-integration-dev skill)](https://github.com/tonylofgren/aurora-smart-home)
 
+## 2.1.1.3 (fork)
+
+- The Studio identifies a chosen device before opening an editor: after an HA restart a light's type is unknown
+  until HA talks to it, so the panel shows **Identifying device…**, reads the type itself and then opens the
+  curtain or string editor (nzrutman/hello_fairy_ble#18).
+
 ## 2.1.1.2 (fork)
 
 - Fork release of nzrutman/hello_fairy_ble#18 after review: one **Hello Fairy Studio** panel whose device picker
@@ -33,7 +39,9 @@
   a string light opens the new string-light editor, which paints patterns LED by LED: drag painting,
   saturated-hue/white/off colour picker, fill, repeat selection, mirror, flip, shift, undo/redo, motion,
   speed, brightness, a preview, Send to lights (via `set_string_pattern`) and save/update/load/delete of the
-  named patterns kept in the entry options. Devices whose type isn't known yet offer **Read device type**.
+  named patterns kept in the entry options. A chosen device whose type isn't read yet (after a restart) opens
+  neither editor: the panel shows **Identifying device…**, reads the type itself when the light is discoverable,
+  then opens the editor it needs; saved curtain layouts are kept.
   `/hello-fairy-strings` is a hidden alias that opens the panel with a string light selected.
 - `hello_fairy_ble/studio/devices` now reports each device's `kind` (`curtain`, `string` or `unknown`),
   `led_count` and `current_pattern`. New admin websocket commands `hello_fairy_ble/strings/patterns`,
