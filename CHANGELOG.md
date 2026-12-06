@@ -2,6 +2,17 @@
 
 > Generated with [aurora@aurora-smart-home (ha-integration-dev skill)](https://github.com/tonylofgren/aurora-smart-home)
 
+## 2.1.1.2 (fork)
+
+- Fork release of nzrutman/hello_fairy_ble#18 after review: one **Hello Fairy Studio** panel whose device picker
+  chooses the curtain or string-light editor, plus the review fixes (listed under Unreleased below).
+
+## 2.1.1.1 (fork)
+
+- Fork release: upstream 2.1.1 plus the string-light patterns and String Studio proposed upstream in
+  nzrutman/hello_fairy_ble#18. The experimental `recall_stored_picture` action from 2.1.0.1-2.1.0.3 is removed:
+  it was never confirmed on hardware.
+
 ## Unreleased
 
 - Add string-light patterns for single-row DIY type 1 string lights (e.g. model M4, firmware 3.1.2):
